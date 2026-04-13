@@ -1,7 +1,7 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
-import type { WebhookEvent } from "@clerk/backend";
+import type { WebhookEvent, UserJSON } from "@clerk/backend";
 import { Webhook } from "svix";
 import { transformWebhookData } from "./paymentAttemptTypes";
 
@@ -15,32 +15,33 @@ http.route({
     if (!event) {
       return new Response("Error occured", { status: 400 });
     }
-    switch ((event as any).type) {
+    switch (event.type) {
       case "user.created": // intentional fallthrough
       case "user.updated":
         await ctx.runMutation(internal.users.upsertFromClerk, {
-          data: event.data as any,
+          data: event.data as unknown as UserJSON,
         });
         break;
 
       case "user.deleted": {
-        const clerkUserId = (event.data as any).id!;
+        const clerkUserId = event.data.id;
+        if (!clerkUserId) break;
         await ctx.runMutation(internal.users.deleteFromClerk, { clerkUserId });
         break;
       }
 
-      case "paymentAttempt.updated": {
-        const paymentAttemptData = transformWebhookData((event as any).data);
+      case "paymentAttempt.updated" as string: {
+        const paymentAttemptData = transformWebhookData(
+          event.data as unknown as Record<string, unknown>,
+        );
         await ctx.runMutation(internal.paymentAttempts.savePaymentAttempt, {
           paymentAttemptData,
         });
         break;
       }
-      
 
-      
       default:
-        console.log("Ignored webhook event", (event as any).type);
+        break;
     }
 
     return new Response(null, { status: 200 });
@@ -58,7 +59,7 @@ async function validateRequest(req: Request): Promise<WebhookEvent | null> {
   try {
     return wh.verify(payloadString, svixHeaders) as unknown as WebhookEvent;
   } catch (error) {
-    console.error("Error verifying webhook event", error);
+    console.error("Webhook signature verification failed");
     return null;
   }
 }

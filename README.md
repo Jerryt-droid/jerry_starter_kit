@@ -1,327 +1,165 @@
-# Starter.diy - Elite Next.js SaaS Starter Kit
+# Jerry Turner's Next.js Dashboard Setup
 
-A modern, production-ready SaaS starter template for building full-stack applications using Next.js 15, Convex, Clerk, and Clerk Billing. The easiest way to start accepting payments with beautiful UI and seamless integrations.
-
-[🌐 Live Demo](https://elite-next-clerk-convex-starter.vercel.app/) – Try the app in your browser!
-
-
-## Features
-
-- 🚀 **Next.js 15 with App Router** - Latest React framework with server components
-- ⚡️ **Turbopack** - Ultra-fast development with hot module replacement
-- 🎨 **TailwindCSS v4** - Modern utility-first CSS with custom design system
-- 🔐 **Clerk Authentication** - Complete user management with social logins
-- 💳 **Clerk Billing** - Integrated subscription management and payments
-- 🗄️ **Convex Real-time Database** - Serverless backend with real-time sync
-- 🛡️ **Protected Routes** - Authentication-based route protection
-- 💰 **Payment Gating** - Subscription-based content access
-- 🎭 **Beautiful 404 Page** - Custom animated error page
-- 🌗 **Dark/Light Theme** - System-aware theme switching
-- 📱 **Responsive Design** - Mobile-first approach with modern layouts
-- ✨ **Custom Animations** - React Bits and Framer Motion effects
-- 🧩 **shadcn/ui Components** - Modern component library with Radix UI
-- 📊 **Interactive Dashboard** - Complete admin interface with charts
-- �� **Webhook Integration** - Automated user and payment sync
-- 🚢 **Vercel Ready** - One-click deployment
+A production-ready Next.js SaaS dashboard template by **Jerry Turner**. Built with Next.js 16, Convex, Clerk, and Clerk Billing for rapid full-stack application development with authentication, payments, and real-time data out of the box.
 
 ## Tech Stack
 
-### Frontend
-- **Next.js 15** - React framework with App Router
-- **TailwindCSS v4** - Utility-first CSS framework
-- **shadcn/ui** - Modern component library
-- **Radix UI** - Accessible component primitives
-- **Framer Motion** - Smooth animations and transitions
-- **Motion Primitives** - Advanced animation components
-- **Lucide React & Tabler Icons** - Beautiful icon libraries
-- **Recharts** - Data visualization components
-- **React Bits** - Custom animation components
+| Layer      | Technology                              |
+| ---------- | --------------------------------------- |
+| Framework  | Next.js 16 (App Router, Turbopack)      |
+| Language   | TypeScript                              |
+| Database   | Convex (real-time, serverless)          |
+| Auth       | Clerk (social logins, user management)  |
+| Billing    | Clerk Billing (subscriptions, payments) |
+| Styling    | TailwindCSS v4, shadcn/ui, Radix UI     |
+| Charts     | Recharts                                |
+| Tables     | TanStack React Table v8                 |
+| Animations | Framer Motion, Motion Primitives        |
+| Icons      | Lucide React, Tabler Icons              |
+| Deployment | Vercel                                  |
 
-### Backend & Services
-- **Convex** - Real-time database and serverless functions
-- **Clerk** - Authentication and user management
-- **Clerk Billing** - Subscription billing and payments
-- **Svix** - Webhook handling and validation
+## Features
 
-### Development & Deployment
-- **TypeScript** - Type safety throughout
-- **Vercel** - Deployment platform
-- **Turbopack** - Fast build tool
+- **Clerk Authentication** with social logins and automatic user sync to Convex
+- **Clerk Billing** with subscription management and payment gating
+- **Real-time Convex database** with webhook-driven data sync
+- **Protected routes** via middleware and server-side authorization
+- **Interactive dashboard** with charts, data tables, metric cards, and sidebar navigation
+- **Landing page** with hero section, features showcase, pricing table, testimonials, FAQ
+- **Dark/light theme** with system-aware switching
+- **Responsive design** with mobile-first layouts
+- **Security hardened** with HTTP security headers, XSS protection, and input validation
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+ 
-- Clerk account for authentication and billing
-- Convex account for database
+- Node.js 18+
+- [Clerk](https://clerk.com) account
+- [Convex](https://convex.dev) account
 
 ### Installation
 
-1. Download and set up the starter template:
-
 ```bash
-# Download the template files to your project directory
-# Then navigate to your project directory and install dependencies
-npm install #or pnpm / yarn / bun
-```
-
-2. Set up your environment variables:
-
-```bash
+npm install
 cp .env.example .env.local
 ```
 
-3. Configure your environment variables in `.env.local`:
+### Environment Variables
+
+Add these to `.env.local`:
 
 ```bash
-# Convex Configuration
-CONVEX_DEPLOYMENT=your_convex_deployment_here
-NEXT_PUBLIC_CONVEX_URL=your_convex_url_here
-
-# Clerk Authentication & Billing
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key_here
-CLERK_SECRET_KEY=your_clerk_secret_key_here
-
-# Clerk Frontend API URL (from JWT template - see step 5)
-NEXT_PUBLIC_CLERK_FRONTEND_API_URL=https://your-clerk-frontend-api-url.clerk.accounts.dev
-
-# Clerk Redirect URLs
+CONVEX_DEPLOYMENT=your_convex_deployment
+NEXT_PUBLIC_CONVEX_URL=your_convex_url
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
+CLERK_SECRET_KEY=your_clerk_secret
+NEXT_PUBLIC_CLERK_FRONTEND_API_URL=https://your-clerk-frontend-api.clerk.accounts.dev
 NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL=/dashboard
 NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL=/dashboard
 NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
 NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
 ```
 
-4. Initialize Convex:
+Add these to your **Convex dashboard** environment variables:
 
 ```bash
-npx convex dev
+CLERK_WEBHOOK_SECRET=whsec_your_secret
+NEXT_PUBLIC_CLERK_FRONTEND_API_URL=https://your-clerk-frontend-api.clerk.accounts.dev
 ```
 
-5. Set up Clerk JWT Template:
-   - Go to your Clerk dashboard
-   - Navigate to JWT Templates
-   - Create a new template with name "convex"
-   - Copy the Issuer URL - this becomes your `NEXT_PUBLIC_CLERK_FRONTEND_API_URL`
-   - Add this URL to both your `.env.local` and Convex environment variables
+### Clerk Setup
 
-6. Set up Convex environment variables in your Convex dashboard:
+1. **JWT Template** - Create a JWT template named `convex` in your Clerk dashboard. Copy the Issuer URL as your `NEXT_PUBLIC_CLERK_FRONTEND_API_URL`.
+2. **Webhooks** - Configure endpoint `{your_domain}/clerk-users-webhook` with events: `user.created`, `user.updated`, `user.deleted`, `paymentAttempt.updated`.
+3. **Billing** - Set up pricing plans and payment methods in Clerk dashboard.
+
+### Run
 
 ```bash
-# In Convex Dashboard Environment Variables
-CLERK_WEBHOOK_SECRET=whsec_your_webhook_secret_here
-NEXT_PUBLIC_CLERK_FRONTEND_API_URL=https://your-clerk-frontend-api-url.clerk.accounts.dev
+npx convex dev   # Start Convex backend
+npm run dev      # Start Next.js dev server
 ```
 
-7. Set up Clerk webhooks:
-   - In your Clerk dashboard, configure webhook endpoint: `{your_domain}/clerk-users-webhook`
-   - Enable events: `user.created`, `user.updated`, `user.deleted`, `paymentAttempt.updated`
-   - Copy the webhook signing secret to your Convex environment variables
-
-8. Configure Clerk Billing:
-   - Set up your pricing plans in Clerk dashboard
-   - Configure payment methods and billing settings
-
-### Development
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:3000`.
-
-## Architecture
-
-### Key Routes
-- `/` - Beautiful landing page with pricing
-- `/dashboard` - Protected user dashboard
-- `/dashboard/payment-gated` - Subscription-protected content
-- `/clerk-users-webhook` - Clerk webhook handler
-
-### Authentication Flow
-- Seamless sign-up/sign-in with Clerk
-- Automatic user sync to Convex database
-- Protected routes with middleware
-- Social login support
-- Automatic redirects to dashboard after auth
-
-### Payment Flow
-- Custom Clerk pricing table component
-- Subscription-based access control
-- Real-time payment status updates
-- Webhook-driven payment tracking
-
-### Database Schema
-```typescript
-// Users table
-users: {
-  name: string,
-  externalId: string // Clerk user ID
-}
-
-// Payment attempts tracking
-paymentAttempts: {
-  payment_id: string,
-  userId: Id<"users">,
-  payer: { user_id: string },
-  // ... additional payment data
-}
-```
+App runs at `http://localhost:3000`.
 
 ## Project Structure
 
 ```
-├── app/
-│   ├── (landing)/          # Landing page components
-│   │   ├── hero-section.tsx
-│   │   ├── features-one.tsx
-│   │   ├── pricing.tsx
-│   │   └── ...
-│   ├── dashboard/          # Protected dashboard
-│   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   └── payment-gated/
-│   ├── globals.css         # Global styles
-│   ├── layout.tsx          # Root layout
-│   └── not-found.tsx       # Custom 404 page
-├── components/
-│   ├── ui/                 # shadcn/ui components
-│   ├── custom-clerk-pricing.tsx
-│   ├── theme-provider.tsx
-│   └── ...
-├── convex/                 # Backend functions
-│   ├── schema.ts           # Database schema
-│   ├── users.ts            # User management
-│   ├── paymentAttempts.ts  # Payment tracking
-│   └── http.ts             # Webhook handlers
-├── lib/
-│   └── utils.ts            # Utility functions
-└── middleware.ts           # Route protection
+app/
+  (landing)/              Landing page sections
+    hero-section.tsx      Hero with CTAs
+    features-one.tsx      Feature showcase
+    testimonials.tsx      Social proof
+    faqs.tsx              FAQ accordion
+    footer.tsx            Site footer
+  dashboard/              Protected dashboard
+    page.tsx              Main dashboard (charts, tables, metrics)
+    payment-gated/        Subscription-gated content (server-side auth)
+    app-sidebar.tsx       Sidebar navigation
+    chart-area-interactive.tsx  Interactive area charts
+    data-table.tsx        Sortable/filterable data table
+    section-cards.tsx     Metric summary cards
+components/
+  ui/                     shadcn/ui components
+  custom-clerk-pricing.tsx  Clerk billing pricing table
+  ConvexClientProvider.tsx  Convex client wrapper
+  theme-provider.tsx      Dark/light theme
+convex/
+  schema.ts               Database schema (users, paymentAttempts)
+  users.ts                User CRUD mutations
+  paymentAttempts.ts      Payment tracking
+  http.ts                 Webhook handler (svix-verified)
+  auth.config.ts          Clerk auth config
+middleware.ts             Route protection
 ```
 
-## Key Components
+## Routes
 
-### Landing Page
-- **Hero Section** - Animated hero with CTAs
-- **Features Section** - Interactive feature showcase
-- **Pricing Table** - Custom Clerk billing integration
-- **Testimonials** - Social proof section
-- **FAQ Section** - Common questions
-- **Footer** - Links and information
+| Route                      | Access         | Description                |
+| -------------------------- | -------------- | -------------------------- |
+| `/`                        | Public         | Landing page with pricing  |
+| `/dashboard`               | Authenticated  | User dashboard             |
+| `/dashboard/payment-gated` | Paid plan      | Subscription-gated content |
+| `/clerk-users-webhook`     | Clerk webhooks | Webhook handler            |
 
-### Dashboard
-- **Sidebar Navigation** - Collapsible sidebar with user menu
-- **Interactive Charts** - Data visualization with Recharts
-- **Data Tables** - Sortable and filterable tables
-- **Payment Gating** - Subscription-based access control
+## Security
 
-### Animations & Effects
-- **Splash Cursor** - Interactive cursor effects
-- **Animated Lists** - Smooth list animations
-- **Progressive Blur** - Modern blur effects
-- **Infinite Slider** - Continuous scrolling elements
+This template includes security hardening:
 
-## Theme Customization
-
-The starter kit includes a fully customizable theme system. You can customize colors, typography, and components using:
-
-- **Theme Tools**: [tweakcn.com](https://tweakcn.com/editor/theme?tab=typography), [themux.vercel.app](https://themux.vercel.app/shadcn-themes), or [ui.jln.dev](https://ui.jln.dev/)
-- **Global CSS**: Modify `app/globals.css` for custom styling
-- **Component Themes**: Update individual component styles in `components/ui/`
-
-## Environment Variables
-
-### Required for .env.local
-
-- `CONVEX_DEPLOYMENT` - Your Convex deployment URL
-- `NEXT_PUBLIC_CONVEX_URL` - Your Convex client URL
-- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` - Clerk publishable key
-- `CLERK_SECRET_KEY` - Clerk secret key
-- `NEXT_PUBLIC_CLERK_FRONTEND_API_URL` - Clerk frontend API URL (from JWT template)
-- `NEXT_PUBLIC_CLERK_SIGN_IN_FORCE_REDIRECT_URL` - Redirect after sign in
-- `NEXT_PUBLIC_CLERK_SIGN_UP_FORCE_REDIRECT_URL` - Redirect after sign up
-- `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` - Fallback redirect for sign in
-- `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` - Fallback redirect for sign up
-
-### Required for Convex Dashboard
-
-- `CLERK_WEBHOOK_SECRET` - Clerk webhook secret (set in Convex dashboard)
-- `NEXT_PUBLIC_CLERK_FRONTEND_API_URL` - Clerk frontend API URL (set in Convex dashboard)
-
-## Deployment
-
-### Vercel Deployment (Recommended)
-
-1. Connect your repository to Vercel
-2. Set environment variables in Vercel dashboard
-3. Deploy automatically on push to main branch
-
-The project is optimized for Vercel with:
-- Automatic builds with Turbopack
-- Environment variable management
-- Edge function support
-
-### Manual Deployment
-
-Build for production:
-
-```bash
-npm run build
-npm start
-```
+- **HTTP Headers** - X-Frame-Options, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+- **Server-side authorization** - Payment-gated pages verify plans on the server, not just client-side
+- **Webhook verification** - All webhooks verified via svix cryptographic signatures
+- **Input sanitization** - Chart IDs sanitized to prevent XSS via inline style injection
+- **Typed webhook processing** - Webhook payloads validated before database writes
+- **No hardcoded secrets** - All credentials via environment variables
+- **Internal mutations** - Webhook mutations are `internalMutation` only, not client-callable
 
 ## Customization
 
-### Styling
-- Modify `app/globals.css` for global styles
-- Update TailwindCSS configuration
-- Customize component themes in `components/ui/`
-
-### Branding
-- Update logo in `components/logo.tsx`
-- Modify metadata in `app/layout.tsx`
-- Customize color scheme in CSS variables
-
-### Features
-- Add new dashboard pages in `app/dashboard/`
-- Extend database schema in `convex/schema.ts`
-- Create custom components in `components/`
+- **Theme** - Edit `app/globals.css` or use [tweakcn.com](https://tweakcn.com/editor/theme), [themux](https://themux.vercel.app/shadcn-themes), or [ui.jln.dev](https://ui.jln.dev/)
+- **Branding** - Update `components/logo.tsx` and metadata in `app/layout.tsx`
+- **Dashboard pages** - Add new routes in `app/dashboard/`
+- **Database** - Extend schema in `convex/schema.ts`
+- **Components** - Add shadcn/ui components with `npx shadcn@latest add`
 
 ## Scripts
 
-- `npm run dev` - Start development server with Turbopack
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run lint` - Run ESLint
+```bash
+npm run dev      # Development server (Turbopack)
+npm run build    # Production build
+npm start        # Production server
+npm run lint     # ESLint
+```
 
-## Why Starter.diy?
+## Deployment
 
-**THE EASIEST TO SET UP. EASIEST IN TERMS OF CODE.**
-
-- ✅ **Clerk + Convex + Clerk Billing** make it incredibly simple
-- ✅ **No complex payment integrations** - Clerk handles everything
-- ✅ **Real-time user sync** - Webhooks work out of the box
-- ✅ **Beautiful UI** - Tailark.com inspired landing page blocks
-- ✅ **Production ready** - Authentication, payments, and database included
-- ✅ **Type safe** - Full TypeScript support throughout
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+Connect your repo to [Vercel](https://vercel.com), set environment variables, and deploy. The project is optimized for Vercel with Turbopack builds and edge function support.
 
 ## License
 
-This project is licensed under the MIT License.
+MIT
 
 ---
 
-**Stop rebuilding the same foundation over and over.** Starter.diy eliminates weeks of integration work by providing a complete, production-ready SaaS template with authentication, payments, and real-time data working seamlessly out of the box.
-
-Built with ❤️ using Next.js 15, Convex, Clerk, and modern web technologies.
+Built by Jerry Turner with Next.js 16, Convex, Clerk, and modern web technologies.
